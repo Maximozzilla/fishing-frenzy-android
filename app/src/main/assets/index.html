@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop Fishing Frenzy</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0d4d6e;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;background:linear-gradient(180deg,rgba(8,60,90,.18),rgba(5,38,62,.78));overflow-y:auto;z-index:6}
+.hidden{display:none!important}
+.badge{background:#ffcf3f;color:#17324a;font-weight:900;letter-spacing:.12em;font-size:11px;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(34px,10vw,56px);margin:10px 0 2px;text-shadow:0 3px 0 rgba(0,0,0,.25)}h2{margin:8px 0}
+.tag{font-weight:800;font-size:17px}.sub{opacity:.94;max-width:520px;line-height:1.45;margin:8px 0}
+.btn{background:#ffcf3f;color:#17324a;border:0;border-radius:16px;padding:14px 24px;font-size:18px;font-weight:900;margin:6px;box-shadow:0 4px 0 #c98f12;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c98f12}.btn2{background:#fff;color:#14506e;box-shadow:0 4px 0 #9fc6d8}
+.grid{display:grid;grid-template-columns:repeat(4,62px);gap:9px;margin:14px 0}
+.lvl{height:58px;border-radius:15px;border:0;background:#fff;color:#14506e;font-weight:900;font-size:17px;cursor:pointer}
+.lvl small{display:block;color:#e79a00;font-size:11px;letter-spacing:1px}.lvl.lock{opacity:.38}
+#hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:5}
+.pill{background:rgba(5,38,62,.62);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:800;white-space:nowrap}
+#hud button{pointer-events:auto;background:rgba(5,38,62,.62);color:#fff;border:0;border-radius:999px;padding:6px 11px;font-weight:900;font-size:14px;cursor:pointer}
+#msg{position:absolute;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:5;max-width:72vw;white-space:normal}
+#action{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:5;background:#ffcf3f;color:#17324a;border:0;border-radius:999px;padding:16px 30px;font-size:19px;font-weight:900;box-shadow:0 5px 0 #c98f12;cursor:pointer;min-width:230px}
+#action:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 #c98f12}
+#action.bite{background:#ff6b5e;color:#fff;box-shadow:0 5px 0 #b73a30}
+.album{display:grid;grid-template-columns:repeat(2,minmax(130px,180px));gap:9px;margin:12px 0}
+.fish{background:rgba(255,255,255,.94);color:#14506e;border-radius:14px;padding:10px;font-weight:800;font-size:14px}
+.fish small{display:block;font-weight:700;opacity:.75;margin-top:3px}.fish .dot{font-size:26px}
+.foot{font-size:12px;opacity:.88;margin-top:10px}
+</style></head><body><div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud" class="hidden"><div><span class="pill" id="hudL"></span> <span class="pill" id="hudScore"></span></div>
+<div><span class="pill" id="hudTime"></span> <button id="btnFinish" class="hidden">✓ Finish</button> <button id="btnRestart">↻</button> <button id="btnMute">🔊</button> <button id="btnMenu">☰</button></div></div>
+<div id="msg" class="pill hidden"></div>
+<button id="action" class="hidden">Hold to cast 🎣</button>
+
+<div id="menu" class="panel">
+ <div class="badge">NoPop · AD-FREE GAMES AND APPS</div>
+ <h1>🎣 Fishing Frenzy</h1>
+ <div class="tag">No ads. No popups. Just play.</div>
+ <p class="sub">Hold to charge your cast, release to splash the bobber, tap the instant a fish bites, then reel it in with perfect timing. Far casts find rarer fish!</p>
+ <p class="sub">🐟 Fill your fish album across Sunny Pond, Lily Lake and Moonlit Bay.</p>
+ <div><button class="btn" id="btnPlay">▶ Play</button><button class="btn btn2" id="btnLevels">Levels</button><button class="btn btn2" id="btnAlbum">🐟 Album</button></div>
+ <div class="pill" id="menuStars"></div>
+ <div class="foot">NoPop by Maximozzilla · New games and apps added daily · Works offline</div>
+</div>
+
+<div id="levels" class="panel hidden">
+ <div class="badge">NoPop · AD-FREE GAMES AND APPS</div><h2>Choose a fishing spot</h2>
+ <div class="tag" style="font-size:14px">No ads. No popups. Just play.</div>
+ <div class="grid" id="lvlGrid"></div>
+ <button class="btn btn2" id="btnBack">← Back</button>
+</div>
+
+<div id="album" class="panel hidden">
+ <div class="badge">NoPop · AD-FREE GAMES AND APPS</div><h2>🐟 Fish album</h2>
+ <div class="tag" style="font-size:14px">No ads. No popups. Just play.</div>
+ <div class="album" id="albumGrid"></div>
+ <button class="btn btn2" id="btnAlbumBack">← Back</button>
+</div>
+
+<div id="end" class="panel hidden">
+ <div class="badge">NoPop · AD-FREE GAMES AND APPS</div>
+ <h1 id="endTitle" style="font-size:42px"></h1><div id="endStars" style="font-size:44px;color:#ffcf3f"></div>
+ <p class="sub" id="endText"></p>
+ <div><button class="btn" id="btnNext">Next ▶</button><button class="btn btn2" id="btnRetry">↻ Retry</button><button class="btn btn2" id="btnShare">Share</button><button class="btn btn2" id="btnEndMenu">Menu</button></div>
+ <div class="foot">NoPop by Maximozzilla · Works offline</div>
+</div>
+</div><script>
+"use strict";
+var W=540,H=800;
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+if(!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);return this;};}
+function resize(){var d=Math.min(window.devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;}
+addEventListener("resize",resize);resize();
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function $(id){return document.getElementById(id);}
+//PURE-START
+var SPECIES=[
+ {id:"minnow",name:"Sunny Minnow",emoji:"🐟",col:"#ffd54f",pts:10,weight:34,minPower:0},
+ {id:"perch",name:"Pebble Perch",emoji:"🐠",col:"#8bc34a",pts:20,weight:26,minPower:0},
+ {id:"trout",name:"Reed Trout",emoji:"🐟",col:"#4db6ac",pts:35,weight:18,minPower:0.25},
+ {id:"carp",name:"Bubble Carp",emoji:"🐠",col:"#f48fb1",pts:50,weight:11,minPower:0.4},
+ {id:"bass",name:"Striped Bass",emoji:"🐟",col:"#90a4ae",pts:70,weight:7,minPower:0.55},
+ {id:"eel",name:"Moon Eel",emoji:"🪱",col:"#9575cd",pts:100,weight:4,minPower:0.7},
+ {id:"rainbow",name:"Rainbow Trout",emoji:"🌈",col:"#ff8a65",pts:140,weight:2.2,minPower:0.8},
+ {id:"golden",name:"Golden Koi",emoji:"✨",col:"#ffcf3f",pts:220,weight:1,minPower:0.88}
+];
+var ZONES=["Sunny Pond","Lily Lake","Moonlit Bay"];
+function levelDef(i){
+ var zone=Math.floor(i/4),n=i%4;
+ return {idx:i,zone:zone,zoneName:ZONES[zone],name:ZONES[zone]+" "+(n+1),
+  time:65+zone*5+n*5,goal:3+Math.floor((i+2)/3),
+  biteWindow:Math.max(0.62,1.15-i*0.045),
+  reelSpeed:0.85+i*0.09,reelHits:i<3?2:3,
+  scoreGoal:90+i*55};
+}
+function castX(power){return 170+clamp(power,0,1)*320;}
+function pickSpecies(power,r,zone){
+ var pool=[],total=0,i,s,w;
+ for(i=0;i<SPECIES.length;i++){s=SPECIES[i];
+  if(power+0.001<s.minPower)continue;
+  w=s.weight*(1+power*power*(s.pts/28))*(zone===2&&s.id==="eel"?2.4:1);
+  pool.push({s:s,w:w});total+=w;}
+ var roll=clamp(r,0,0.999999)*total;
+ for(i=0;i<pool.length;i++){roll-=pool[i].w;if(roll<=0)return pool[i].s;}
+ return pool[pool.length-1].s;
+}
+function fishSize(species,r){return Math.round((18+species.pts*0.28)*(0.75+clamp(r,0,1)*0.7));}
+function reelHit(marker,center,width){return Math.abs(marker-center)<=width/2+1e-9;}
+function starsFor(won,score,scoreGoal,timeLeft,timeTotal,escapes){
+ if(!won)return 0;var st=1;
+ if(score>=scoreGoal)st++;
+ if(timeLeft>=timeTotal*0.22||escapes===0)st++;
+ return Math.min(3,st);
+}
+function totalStars(save){var t=0;for(var k in save.stars)t+=save.stars[k]||0;return t;}
+//PURE-END
+var save;try{save=JSON.parse(localStorage.getItem("nopop-fishing")||"{}");}catch(e){save={};}
+save.stars=save.stars||{};save.unlocked=save.unlocked||1;save.album=save.album||{};save.muted=!!save.muted;
+function persist(){try{localStorage.setItem("nopop-fishing",JSON.stringify(save));}catch(e){}}
+var AC=null;
+function beep(f,d,type){if(save.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ g.gain.setValueAtTime(0.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+(d||0.12));
+ o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||0.12));}catch(e){}}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+var screen="menu",lvl=0,st=null,particles=[],floaters=[],msgTimer=0;
+function show(id){["menu","levels","album","end"].forEach(function(p){$(p).classList.toggle("hidden",p!==id);});
+ var playing=(id===null);$("hud").classList.toggle("hidden",!playing);$("action").classList.toggle("hidden",!playing);
+ if(!playing)$("msg").classList.add("hidden");screen=playing?"play":id;}
+function msg(t){var m=$("msg");m.textContent=t;m.classList.remove("hidden");msgTimer=2.6;}
+function refreshMenu(){$("menuStars").textContent="★ "+totalStars(save)+" / 36 · 🐟 "+Object.keys(save.album).length+" / "+SPECIES.length+" species found";
+ $("btnMute").textContent=save.muted?"🔇":"🔊";}
+function buildGrid(){var g=$("lvlGrid");g.innerHTML="";
+ for(var i=0;i<12;i++){(function(i){var b=document.createElement("button");var locked=i+1>save.unlocked;
+  b.className="lvl"+(locked?" lock":"");b.innerHTML=(locked?"🔒":(i+1))+"<small>"+"★".repeat(save.stars[i]||0)+"</small>";
+  b.title=levelDef(i).name;b.onclick=function(){if(!locked)startLevel(i);};g.appendChild(b);})(i);}}
+function buildAlbum(){var g=$("albumGrid");g.innerHTML="";
+ SPECIES.forEach(function(s){var a=save.album[s.id];var d=document.createElement("div");d.className="fish";
+  d.innerHTML=a?("<span class='dot'>"+s.emoji+"</span><br>"+s.name+"<small>Caught ×"+a.count+" · biggest "+a.best+" cm · "+s.pts+" pts</small>")
+   :("<span class='dot'>❓</span><br>???<small>Cast further to find this fish…</small>");
+  g.appendChild(d);});}
+function startLevel(i){lvl=i;var def=levelDef(i);
+ st={def:def,t:0,timeLeft:def.time,score:0,caught:0,escapes:0,phase:"idle",phaseT:0,
+  power:0,powerDir:1,bobX:120,bobY:470,targetX:120,biteAt:0,species:null,size:0,
+  marker:0,markerDir:1,zoneC:0.5,reelDone:0,reelMiss:0,over:false,lastCatch:null};
+ particles=[];floaters=[];show(null);hud();actionLabel();
+ msg("🎣 Catch "+def.goal+" fish in "+def.time+"s at "+def.zoneName+"!");}
+function hud(){if(!st)return;$("hudL").textContent="🎣 "+(lvl+1)+" · 🐟 "+st.caught+"/"+st.def.goal;
+ $("hudScore").textContent="★ "+st.score;$("hudTime").textContent="⏱ "+Math.ceil(st.timeLeft)+"s";
+ $("btnFinish").classList.toggle("hidden",st.caught<st.def.goal);refreshMenu();}
+function actionLabel(){var a=$("action");if(!st)return;a.classList.toggle("bite",st.phase==="bite");
+ a.textContent={idle:"Hold to cast 🎣",charging:"Release to cast! 💦",casting:"Casting…",waiting:"Wait for a bite… 👀",
+  bite:"TAP! Reel it in! 🐟",reeling:"Tap in the green! 🎯",caught:"Got it! 🎉"}[st.phase]||"🎣";}
+function splash(x,y,col,n){for(var i=0;i<(n||16);i++)particles.push({x:x,y:y,vx:(Math.random()-0.5)*260,vy:-Math.random()*260-40,life:0.7+Math.random()*0.4,r:2+Math.random()*4,col:col||"#b3e5fc"});}
+function floater(t,x,y){floaters.push({text:t,x:x,y:y,life:1.4});}
+function toIdle(){st.phase="idle";st.phaseT=0;st.power=0;st.species=null;actionLabel();}
+function actionDown(){if(screen!=="play"||!st||st.over)return;
+ if(st.phase==="idle"){st.phase="charging";st.power=0;st.powerDir=1;actionLabel();}
+ else if(st.phase==="waiting"){msg("Too soon — you scared it off! 🙈");beep(180,0.15,"triangle");toIdle();}
+ else if(st.phase==="bite"){st.phase="reeling";st.phaseT=0;st.marker=0;st.markerDir=1;st.reelDone=0;st.reelMiss=0;
+  st.zoneC=0.25+Math.random()*0.5;beep(760,0.1);buzz(40);actionLabel();msg("Reel! Tap when the marker is in the green 🎯");}
+ else if(st.phase==="reeling"){reelTap();}}
+function actionUp(){if(screen!=="play"||!st||st.over)return;
+ if(st.phase==="charging"){st.phase="casting";st.phaseT=0;st.targetX=castX(st.power);
+  st.species=pickSpecies(st.power,Math.random(),st.def.zone);
+  st.size=fishSize(st.species,Math.random());beep(520,0.09);actionLabel();}}
+function reelTap(){var width=Math.max(0.16,0.30-lvl*0.011);
+ if(reelHit(st.marker,st.zoneC,width)){st.reelDone++;beep(880+st.reelDone*120,0.1);buzz(25);
+  splash(st.bobX,st.bobY,"#fff9c4",10);
+  if(st.reelDone>=st.def.reelHits)catchFish();
+  else{st.zoneC=0.2+Math.random()*0.6;msg("Nearly there… "+st.reelDone+"/"+st.def.reelHits+" 🎯");}}
+ else{st.reelMiss++;beep(200,0.16,"sawtooth");buzz(70);
+  if(st.reelMiss>=2){st.escapes++;msg("It wriggled free! 🐟💨 Cast again.");floater("Escaped!",st.bobX,400);toIdle();}
+  else msg("Careful — one more miss and it escapes!");}}
+function catchFish(){var s=st.species,pts=s.pts+Math.round(st.size/2);
+ st.score+=pts;st.caught++;st.lastCatch=s;st.phase="caught";st.phaseT=0;
+ var a=save.album[s.id]||{count:0,best:0};var isNew=a.count===0;
+ a.count++;a.best=Math.max(a.best,st.size);save.album[s.id]=a;persist();
+ splash(st.bobX,st.bobY,s.col,26);floater(s.emoji+" +"+pts,st.bobX,380);
+ beep(660,0.12);setTimeout(function(){beep(990,0.16);},110);buzz(60);
+ msg((isNew?"New species! ":"")+"Caught a "+s.name+" ("+st.size+" cm) +"+pts+" ★");
+ hud();actionLabel();}
+function endLevel(){if(!st||st.over)return;st.over=true;
+ var won=st.caught>=st.def.goal;
+ var stars=starsFor(won,st.score,st.def.scoreGoal,st.timeLeft,st.def.time,st.escapes);
+ if(won){save.stars[lvl]=Math.max(save.stars[lvl]||0,stars);
+  save.unlocked=Math.max(save.unlocked,Math.min(12,lvl+2));persist();}
+ $("endTitle").textContent=won?"🎉 Great fishing!":"🌅 Time to head home";
+ $("endStars").textContent=won?("★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars)):"";
+ $("endText").textContent=won?("You caught "+st.caught+" fish for "+st.score+" ★ at "+st.def.zoneName+". Album: "+Object.keys(save.album).length+"/"+SPECIES.length+" species.")
+  :("You caught "+st.caught+" of "+st.def.goal+" fish. Farther casts find bigger fish — try holding a little longer!");
+ $("btnNext").style.display=(won&&lvl<11)?"":"none";
+ show("end");refreshMenu();if(won){beep(784,0.15);setTimeout(function(){beep(1047,0.2);},140);}}
+function step(dt){if(!st||st.over)return;st.t+=dt;st.phaseT+=dt;
+ st.timeLeft-=dt;if(st.timeLeft<=0){st.timeLeft=0;hud();endLevel();return;}
+ if(st.phase==="charging"){st.power+=st.powerDir*dt*1.15;
+  if(st.power>=1){st.power=1;st.powerDir=-1;}if(st.power<=0){st.power=0;st.powerDir=1;}}
+ else if(st.phase==="casting"){var k=Math.min(1,st.phaseT/0.55);
+  st.bobX=120+(st.targetX-120)*k;st.bobY=430-Math.sin(k*Math.PI)*150+k*70;
+  if(k>=1){st.phase="waiting";st.phaseT=0;st.bobY=500;
+   st.biteAt=1.1+Math.random()*2.4;splash(st.bobX,500,"#b3e5fc",18);beep(340,0.08);actionLabel();}}
+ else if(st.phase==="waiting"){st.bobY=500+Math.sin(st.t*3)*3;
+  if(st.phaseT>=st.biteAt){st.phase="bite";st.phaseT=0;beep(1180,0.14);buzz(90);actionLabel();msg("❗ A bite — TAP NOW!");}}
+ else if(st.phase==="bite"){st.bobY=506+Math.sin(st.t*22)*4;
+  if(st.phaseT>=st.def.biteWindow){st.escapes++;msg("It slipped away… watch for the ❗");toIdle();}}
+ else if(st.phase==="reeling"){st.marker+=st.markerDir*dt*st.def.reelSpeed;
+  if(st.marker>=1){st.marker=1;st.markerDir=-1;}if(st.marker<=0){st.marker=0;st.markerDir=1;}
+  st.bobX+=(120-st.bobX)*dt*0.35;st.bobY=500+Math.sin(st.t*14)*5;}
+ else if(st.phase==="caught"){if(st.phaseT>1.1)toIdle();}
+ hud();}
+function drawFishShape(x,y,s,scale,flip){ctx.save();ctx.translate(x,y);ctx.scale((flip?-1:1)*scale,scale);
+ ctx.fillStyle=s?s.col:"#ffd54f";ctx.beginPath();ctx.ellipse(0,0,34,16,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-52,-16);ctx.lineTo(-52,16);ctx.closePath();ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.ellipse(6,-4,20,7,-0.3,0,7);ctx.fill();
+ ctx.fillStyle="#17324a";ctx.beginPath();ctx.arc(20,-4,3.4,0,7);ctx.fill();
+ ctx.strokeStyle="rgba(23,50,74,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(8,0,12,-1.1,1.1);ctx.stroke();
+ ctx.restore();}
+function draw(){var d=Math.min(window.devicePixelRatio||1,2);ctx.setTransform(d,0,0,d,0,0);
+ var vw=innerWidth,vh=innerHeight,zone=st?st.def.zone:0;
+ var skies=[["#7ed6f2","#dff6ff"],["#5ec8a8","#e6fff2"],["#1d2a5e","#4a5aa8"]][zone];
+ var gr=ctx.createLinearGradient(0,0,0,vh);gr.addColorStop(0,skies[0]);gr.addColorStop(1,skies[1]);
+ ctx.fillStyle=gr;ctx.fillRect(0,0,vw,vh);
+ var sc=Math.min(vw/W,vh/H),ox=(vw-W*sc)/2,oy=(vh-H*sc)/2;
+ ctx.translate(ox,oy);ctx.scale(sc,sc);
+ // sun / moon + hills
+ ctx.fillStyle=zone===2?"#f5f3ce":"#fff3a6";ctx.beginPath();ctx.arc(452,96,38,0,7);ctx.fill();
+ if(zone===2){ctx.fillStyle="#fff";for(var i=0;i<46;i++)ctx.fillRect((i*83)%W,30+(i*47)%220,2.4,2.4);}
+ ctx.fillStyle=zone===2?"#2c3a6e":"#7cc47f";
+ ctx.beginPath();ctx.ellipse(90,505,240,90,0,Math.PI,0);ctx.fill();
+ ctx.beginPath();ctx.ellipse(470,510,260,110,0,Math.PI,0);ctx.fill();
+ // water
+ var wg=ctx.createLinearGradient(0,495,0,H);
+ wg.addColorStop(0,zone===2?"#2456a8":"#29b6d8");wg.addColorStop(1,zone===2?"#122c5e":"#0d6e9e");
+ ctx.fillStyle=wg;ctx.fillRect(0,495,W,H-495);
+ ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2.4;ctx.lineCap="round";
+ var tt=st?st.t:performance.now()/1000;
+ for(var r=0;r<7;r++){ctx.beginPath();
+  for(var x=0;x<=W;x+=18){var y=525+r*38+Math.sin(x/46+tt*2+r)*4;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}
+ if(zone===1){ctx.fillStyle="#3d9970";[[330,545],[430,610],[250,660],[470,700]].forEach(function(p){
+  ctx.beginPath();ctx.ellipse(p[0],p[1],34,10,0.2,0,7);ctx.fill();});
+  ctx.fillStyle="#f8bbd0";ctx.beginPath();ctx.arc(430,602,9,0,7);ctx.fill();}
+ // underwater fish shadows
+ if(st&&(st.phase==="waiting"||st.phase==="bite"||st.phase==="reeling")){
+  ctx.globalAlpha=0.35;var fx=st.bobX+Math.sin(tt*1.6)*46;
+  drawFishShape(fx,585,st.species,0.9,Math.cos(tt*1.6)<0);ctx.globalAlpha=1;}
+ // dock + fisher (original simple shapes)
+ ctx.fillStyle="#8d5a33";ctx.fillRect(0,468,168,18);
+ ctx.fillStyle="#6d421f";[18,78,138].forEach(function(x){ctx.fillRect(x,486,14,70);});
+ ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=2;
+ for(var px=0;px<168;px+=28){ctx.beginPath();ctx.moveTo(px,468);ctx.lineTo(px,486);ctx.stroke();}
+ var bob=Math.sin(tt*2.2)*2;
+ ctx.fillStyle="#ff8a5c";ctx.beginPath();ctx.arc(74,398+bob,17,0,7);ctx.fill(); // head
+ ctx.fillStyle="#ffcf3f";ctx.beginPath();ctx.ellipse(74,386+bob,24,8,0,Math.PI,0);ctx.fill();ctx.fillRect(50,384+bob,48,5); // hat
+ ctx.fillStyle="#2e9e6b";ctx.beginPath();ctx.ellipse(74,442+bob,20,30,0,0,7);ctx.fill(); // body
+ ctx.strokeStyle="#2e5e8c";ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(68,466);ctx.lineTo(62,492);ctx.moveTo(82,466);ctx.lineTo(90,492);ctx.stroke();
+ ctx.strokeStyle="#ff8a5c";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(86,432+bob);ctx.lineTo(112,420+bob);ctx.stroke();
+ // rod + line
+ var bend=(st&&st.phase==="charging")?st.power*26:((st&&st.phase==="reeling")?20:6);
+ ctx.strokeStyle="#5d4037";ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(104,428+bob);
+ ctx.quadraticCurveTo(150,372+bob,196,344+bob+bend*0.4);ctx.stroke();
+ var tipX=196,tipY=344+bob+bend*0.4;
+ if(st&&st.phase!=="idle"&&st.phase!=="charging"){
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.8;ctx.beginPath();
+  ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo((tipX+st.bobX)/2,Math.min(tipY,st.bobY)-24,st.bobX,st.bobY);ctx.stroke();
+  ctx.fillStyle="#ff5252";ctx.beginPath();ctx.arc(st.bobX,st.bobY,8,0,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(st.bobX,st.bobY-3,8,Math.PI,0);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(st.bobX,st.bobY+8,18+Math.sin(tt*5)*4,5,0,0,7);ctx.stroke();
+  if(st.phase==="bite"){ctx.font="900 46px system-ui";ctx.textAlign="center";
+   ctx.fillStyle="#ffcf3f";ctx.strokeStyle="#b73a30";ctx.lineWidth=5;
+   var by=st.bobY-44+Math.sin(tt*18)*5;ctx.strokeText("!",st.bobX,by);ctx.fillText("!",st.bobX,by);}}
+ if(st&&st.phase==="caught"&&st.lastCatch){
+  drawFishShape(300,360+Math.sin(tt*9)*8,st.lastCatch,1.25,false);
+  ctx.font="800 20px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff";
+  ctx.fillText(st.lastCatch.name+" · "+st.size+" cm",300,425);}
+ // power meter (charging) — slim bar above action button, not a popup
+ if(st&&st.phase==="charging"){
+  ctx.fillStyle="rgba(5,38,62,.62)";ctx.beginPath();ctx.roundRect(90,668,360,26,13);ctx.fill();
+  var pg=ctx.createLinearGradient(90,0,450,0);pg.addColorStop(0,"#7ed957");pg.addColorStop(0.7,"#ffcf3f");pg.addColorStop(1,"#ff6b5e");
+  ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(94,672,352*st.power,18,9);ctx.fill();
+  ctx.font="800 14px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff";
+  ctx.fillText(st.power>0.85?"Far! Rare fish zone ✨":(st.power>0.5?"Nice and far":"Short cast"),270,660);}
+ // reel timing bar
+ if(st&&st.phase==="reeling"){var width=Math.max(0.16,0.30-lvl*0.011);
+  ctx.fillStyle="rgba(5,38,62,.62)";ctx.beginPath();ctx.roundRect(70,656,400,34,17);ctx.fill();
+  ctx.fillStyle="#7ed957";ctx.beginPath();
+  ctx.roundRect(74+(st.zoneC-width/2)*392,660,width*392,26,13);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillRect(74+st.marker*392-3,652,6,42);
+  ctx.font="800 15px system-ui";ctx.textAlign="center";ctx.fillText("🎯 "+st.reelDone+"/"+st.def.reelHits,270,646);}
+ particles.forEach(function(p){ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.col;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});
+ ctx.globalAlpha=1;ctx.font="bold 22px system-ui";ctx.textAlign="center";
+ floaters.forEach(function(f){ctx.globalAlpha=Math.min(1,f.life);ctx.fillStyle="#fff";
+  ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=4;ctx.strokeText(f.text,f.x,f.y);ctx.fillText(f.text,f.x,f.y);});
+ ctx.globalAlpha=1;
+ requestAnimationFrame(draw);}
+var last=performance.now();
+function tick(now){var dt=Math.min((now-last)/1000,0.033);last=now;
+ if(screen==="play")step(dt);
+ particles=particles.filter(function(p){p.life-=dt;p.vy+=640*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.life>0;});
+ floaters=floaters.filter(function(f){f.life-=dt;f.y-=40*dt;return f.life>0;});
+ if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)$("msg").classList.add("hidden");}
+ requestAnimationFrame(tick);}
+// input: hold/release on the big button or anywhere on the water
+var holding=false;
+function down(e){if(holding)return;holding=true;actionDown();}
+function up(){if(!holding)return;holding=false;actionUp();}
+$("action").addEventListener("pointerdown",function(e){e.preventDefault();down(e);});
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+cv.addEventListener("pointerdown",function(e){e.preventDefault();down(e);});
+$("btnPlay").onclick=function(){startLevel(Math.min(save.unlocked,12)-1);};
+$("btnLevels").onclick=function(){buildGrid();show("levels");};
+$("btnAlbum").onclick=function(){buildAlbum();show("album");};
+$("btnBack").onclick=function(){show("menu");refreshMenu();};
+$("btnAlbumBack").onclick=function(){show("menu");refreshMenu();};
+$("btnMenu").onclick=function(){show("menu");refreshMenu();};
+$("btnEndMenu").onclick=function(){show("menu");refreshMenu();};
+$("btnRestart").onclick=function(){startLevel(lvl);};
+$("btnRetry").onclick=function(){startLevel(lvl);};
+$("btnNext").onclick=function(){startLevel(Math.min(11,lvl+1));};
+$("btnFinish").onclick=function(){endLevel();};
+$("btnMute").onclick=function(){save.muted=!save.muted;persist();refreshMenu();};
+$("btnShare").onclick=function(){var t="🎣 I caught "+(st?st.caught:0)+" fish in NoPop Fishing Frenzy! No ads. No popups. Just play.";
+ if(window.Android&&Android.share)Android.share(t);else msg(t);};
+refreshMenu();show("menu");
+st={def:levelDef(0),t:0,timeLeft:65,score:0,caught:0,escapes:0,phase:"idle",phaseT:0,power:0,powerDir:1,bobX:120,bobY:500,targetX:120,biteAt:0,species:null,size:0,marker:0,markerDir:1,zoneC:0.5,reelDone:0,reelMiss:0,over:false,lastCatch:null};
+requestAnimationFrame(draw);requestAnimationFrame(tick);
+</script></body></html>
